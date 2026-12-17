@@ -25,7 +25,7 @@ Microsoft Edge must be installed.
 
 ## Settings (`config.json`, `district` section)
 - `cinema_url`, `cinema_id`: the cinema to open
-- `track_movies`: films to save (matches part of the name)
+- `track_movies`: films to save (matches part of the name); leave it empty (`[]`) to save every film
 - `headless`: `true` runs without a visible window
 - `gap_seconds`: wait between date clicks
 

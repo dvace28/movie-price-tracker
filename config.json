@@ -13,10 +13,7 @@
     "venue_codes": {
       "127": "CNWE"
     },
-    "track_movies": [
-      "Ramayana",
-      "Doomsday"
-    ],
+    "track_movies": [],
     "headless": true,
     "gap_seconds": 2
   },
