@@ -11,6 +11,7 @@ Usage:
 """
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import datetime, timedelta
@@ -35,6 +36,28 @@ def ensure_columns(con):
 def load_cfg():
     cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
     return cfg, cfg.get("district", {})
+
+
+PROXY_VARS = ("PROXY_SERVER", "PROXY_USER", "PROXY_PASS")
+
+
+def proxy_settings():
+    """Playwright proxy dict on GitHub Actions (from repo secrets); None for local runs."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return None
+    vals = {v: os.environ.get(v, "").strip() for v in PROXY_VARS}
+    missing = [v for v in PROXY_VARS if not vals[v]]
+    if missing:
+        sys.exit(f"Missing GitHub secret(s): {', '.join(missing)}")      # names only, never values
+    return {"server": vals["PROXY_SERVER"], "username": vals["PROXY_USER"], "password": vals["PROXY_PASS"]}
+
+
+def redact(text, proxy):
+    """Remove proxy values from error text (browser launch errors include the command line)."""
+    server = proxy["server"]
+    for secret in (server, server.split("://")[-1], proxy["username"], proxy["password"]):
+        text = text.replace(secret, "***")
+    return text
 
 
 def parse_payload(d, captured_at, dcfg):
@@ -109,7 +132,7 @@ def parse_har(path):
             print(("imported " if n else "skipped  ") + summary(rows))
 
 
-def capture():
+def capture(proxy=None):
     """Open District's cinema page in Edge like a visitor and capture each date's sessions JSON."""
     from playwright.sync_api import sync_playwright
 
@@ -129,7 +152,7 @@ def capture():
         ctx = p.chromium.launch_persistent_context(
             str(PROFILE_DIR) + "_district", channel=cfg.get("browser_channel", "msedge"),
             headless=dcfg.get("headless", False), viewport={"width": 1366, "height": 768},
-            locale="en-IN", timezone_id="Asia/Kolkata",
+            locale="en-IN", timezone_id="Asia/Kolkata", proxy=proxy,
             args=["--start-minimized"] if cfg.get("start_minimized") else [],
         )
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -197,4 +220,14 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--parse-har")
     a = ap.parse_args()
-    sys.exit(parse_har(a.parse_har) if a.parse_har else capture())
+    if a.parse_har:
+        sys.exit(parse_har(a.parse_har))
+    proxy = proxy_settings()
+    if not proxy:
+        sys.exit(capture())
+    print("Using the proxy from GitHub secrets.")
+    try:
+        code = capture(proxy)
+    except Exception as e:
+        sys.exit(f"Capture failed: {type(e).__name__}: {redact(str(e), proxy)}")
+    sys.exit(code)

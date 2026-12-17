@@ -19,3 +19,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: microsoft-edge --version
       - run: python -u district.py
+        env:
+          PROXY_SERVER: ${{ secrets.PROXY_SERVER }}
+          PROXY_USER: ${{ secrets.PROXY_USER }}
+          PROXY_PASS: ${{ secrets.PROXY_PASS }}
