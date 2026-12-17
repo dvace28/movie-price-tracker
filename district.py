@@ -135,7 +135,10 @@ def capture():
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.on("response", on_response)
         try:
-            page.goto(url, wait_until="domcontentloaded")
+            resp = page.goto(url, wait_until="domcontentloaded")
+            code = resp.status if resp else None
+            if code in (401, 403, 429, 503):
+                print(f"BLOCKED by site (HTTP {code}, {page.title()!r}). Stopping - no workarounds."); return 1
             for _ in range(30):                          # first date loads by itself
                 if got:
                     break
@@ -174,6 +177,9 @@ def capture():
                     print(f"  {date}: clicked, but no sessions data seen")
         finally:
             ctx.close()
+
+    if not any(got.values()):
+        print(f"No data captured (HTTP {code}, page title {title!r})."); return 1
 
     now = datetime.now(IST)
     for date in sorted(got):
