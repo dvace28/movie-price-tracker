@@ -1,0 +1,12 @@
+# browser profiles hold cookies - never upload
+browser_profile*/
+# HARs can hold login cookies
+*.har
+*.har.har
+# local only
+.venv/
+__pycache__/
+raw/
+NOTES.md
+debug_*
+*.log

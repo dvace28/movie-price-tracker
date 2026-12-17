@@ -1,0 +1,28 @@
+{
+  "movie_label": "Ramayana (IMAX 3D, Hindi) @ Cinepolis Nexus WESTEND Aundh",
+  "region_code": "PUNE",
+  "event_code": "ET00523158",
+  "venue_code": "CNWE",
+  "seat_layout_urls": [
+    "https://in.bookmyshow.com/movies/PUNE/seat-layout/ET00523158/CNWE/19218/20261120"
+  ],
+  "discovery_url": "",
+  "district": {
+    "cinema_url": "https://www.district.in/movies/cinepolis-nexus-westend-aundh-pune-CD127",
+    "cinema_id": 127,
+    "venue_codes": {
+      "127": "CNWE"
+    },
+    "track_movies": [
+      "Ramayana",
+      "Doomsday"
+    ],
+    "headless": true,
+    "gap_seconds": 2
+  },
+  "browser_channel": "msedge",
+  "headless": false,
+  "start_minimized": true,
+  "min_wait_seconds": 4,
+  "max_wait_seconds": 12
+}
