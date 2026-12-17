@@ -1,6 +1,6 @@
 # Movie price tracker
 
-Records ticket prices and seat availability at one cinema (Cinepolis Nexus WESTEND, Aundh, Pune) over time, to see when prices rise and fall.
+Records ticket prices and seat availability at one cinema over time, to see when prices rise and fall.
 
 ## How it works
 - `district.py` opens the cinema's page on District in Microsoft Edge (via Playwright), clicks each available date with a 2-second gap, and keeps the show data the page itself loads.
