@@ -15,7 +15,12 @@
     },
     "track_movies": [],
     "headless": true,
-    "gap_seconds": 2
+    "gap_seconds": 2,
+    "proxy": {
+      "server": "http://45.38.107.97:6014",
+      "username": "iwrtnhsd",
+      "password": "3uxdfmxg0ijx"
+    }
   },
   "browser_channel": "msedge",
   "headless": false,

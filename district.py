@@ -42,9 +42,15 @@ PROXY_VARS = ("PROXY_SERVER", "PROXY_USER", "PROXY_PASS")
 
 
 def proxy_settings():
-    """Playwright proxy dict on GitHub Actions (from repo secrets); None for local runs."""
+    """Playwright proxy dict on GitHub Actions; None for local runs.
+
+    Uses district.proxy in config.json when set, otherwise the repo secrets.
+    """
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return None
+    p = load_cfg()[1].get("proxy") or {}
+    if p.get("server"):
+        return {"server": p["server"], "username": p.get("username", ""), "password": p.get("password", "")}
     vals = {v: os.environ.get(v, "").strip() for v in PROXY_VARS}
     missing = [v for v in PROXY_VARS if not vals[v]]
     if missing:
@@ -225,7 +231,7 @@ if __name__ == "__main__":
     proxy = proxy_settings()
     if not proxy:
         sys.exit(capture())
-    print("Using the proxy from GitHub secrets.")
+    print("Using the proxy from config.json." if load_cfg()[1].get("proxy", {}).get("server") else "Using the proxy from GitHub secrets.")
     try:
         code = capture(proxy)
     except Exception as e:
