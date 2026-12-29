@@ -17,8 +17,8 @@
     "headless": true,
     "gap_seconds": 2,
     "proxy": {
-      "server": "http://45.38.107.97:6014",
-      "username": "iwrtnhsd",
+      "server": "http://p.webshare.io:80",
+      "username": "iwrtnhsd-rotate",
       "password": "3uxdfmxg0ijx"
     }
   },
