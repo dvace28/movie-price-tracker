@@ -20,7 +20,8 @@
       "server": "http://p.webshare.io:80",
       "username": "mrevfboj-rotate",
       "password": "y8j64pr41nj2"
-    }
+    },
+    "skip_resource_types": []
   },
   "browser_channel": "msedge",
   "headless": false,

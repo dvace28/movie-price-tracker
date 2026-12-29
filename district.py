@@ -154,6 +154,24 @@ def capture(proxy=None):
             except Exception:
                 pass
 
+    heavy = set(dcfg.get("skip_resource_types", ["image", "font", "media"]))
+    used = {"bytes": 0, "requests": 0, "skipped": 0}   # rough data use through the proxy
+
+    def on_finished(req):
+        try:
+            sz = req.sizes()
+            used["bytes"] += sz["responseBodySize"] + sz["responseHeadersSize"] \
+                + sz["requestBodySize"] + sz["requestHeadersSize"]
+            used["requests"] += 1
+        except Exception:
+            pass
+
+    def skip_heavy(route):
+        if route.request.resource_type in heavy:      # pictures, fonts and video aren't needed for prices
+            used["skipped"] += 1
+            return route.abort()
+        return route.continue_()
+
     with sync_playwright() as p:
         ctx = p.chromium.launch_persistent_context(
             str(PROFILE_DIR) + "_district", channel=cfg.get("browser_channel", "msedge"),
@@ -161,6 +179,9 @@ def capture(proxy=None):
             locale="en-IN", timezone_id="Asia/Kolkata", proxy=proxy,
             args=["--start-minimized"] if cfg.get("start_minimized") else [],
         )
+        if heavy:
+            ctx.route("**/*", skip_heavy)
+        ctx.on("requestfinished", on_finished)
         page = ctx.pages[0] if ctx.pages else ctx.new_page()
         page.on("response", on_response)
         try:
@@ -206,6 +227,8 @@ def capture(proxy=None):
                     print(f"  {date}: clicked, but no sessions data seen")
         finally:
             ctx.close()
+            print(f"Data used: {used['bytes'] / 1e6:.1f} MB in {used['requests']} requests"
+                  f" ({used['skipped']} pictures/fonts/videos skipped).")
 
     if not any(got.values()):
         print(f"No data captured (HTTP {code}, page title {title!r})."); return 1

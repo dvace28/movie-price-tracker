@@ -28,5 +28,6 @@ Microsoft Edge must be installed.
 - `track_movies`: films to save (matches part of the name); leave it empty (`[]`) to save every film
 - `headless`: `true` runs without a visible window
 - `gap_seconds`: wait between date clicks
+- `skip_resource_types`: resource types the browser doesn't download, to save proxy data (default `["image", "font", "media"]`; `[]` loads everything)
 
 Never upload HAR files: they can contain login cookies.
