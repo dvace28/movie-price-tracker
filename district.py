@@ -154,7 +154,7 @@ def capture(proxy=None):
             except Exception:
                 pass
 
-    heavy = set(dcfg.get("skip_resource_types", ["image", "font", "media"]))
+    heavy = set(dcfg.get("skip_resource_types", []))
     used = {"bytes": 0, "requests": 0, "skipped": 0}   # rough data use through the proxy
 
     def on_finished(req):
